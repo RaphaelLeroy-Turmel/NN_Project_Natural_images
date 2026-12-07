@@ -3,6 +3,7 @@ numpy
 pandas
 Pillow
 scikit-learn
+scipy
 PyYAML
 tensorflow
 matplotlib

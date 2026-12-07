@@ -34,3 +34,29 @@ def build_model(n_classes, augment=False, dropout_rate=DROPOUT_RATE):
     x = layers.Dropout(dropout_rate)(x)
     outputs = layers.Dense(n_classes, activation="softmax")(x)
     return keras.Model(inputs, outputs, name="cnn_from_scratch")
+
+
+# ---------------------------------------------------------------- common pipeline (src/training.py)
+
+PRETRAINED = False
+
+
+def make_config(augment, learning_rate=3e-4, dropout_rate=DROPOUT_RATE, max_epochs=40, patience=10):
+    """Config of one track A run (without the seed). Everything that changes is in model_tag."""
+    from src.training import base_config
+
+    tag = f"cnn4blocks_{'aug' if augment else 'noaug'}_lr{learning_rate:g}_do{dropout_rate:g}"
+    return {
+        **base_config("A", tag, patience=patience),
+        "augmentation": bool(augment),
+        "dropout_rate": dropout_rate,
+        "learning_rate": learning_rate,
+        "max_epochs": max_epochs,
+    }
+
+
+def build_for_run(config, n_classes, pretrained=True):
+    """Model and training stages of a run (pretrained is ignored: track A starts from scratch)."""
+    model = build_model(n_classes, augment=config["augmentation"], dropout_rate=config["dropout_rate"])
+    stages = [{"lr": config.get("learning_rate", 3e-4), "epochs": config.get("max_epochs", 40)}]
+    return model, stages

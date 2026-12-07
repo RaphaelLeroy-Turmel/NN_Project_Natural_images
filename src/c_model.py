@@ -51,3 +51,45 @@ def set_unfrozen_layers(backbone, n_layers):
     backbone.trainable = True
     for layer in backbone.layers[:-n_layers]:
         layer.trainable = False
+
+
+# ---------------------------------------------------------------- common pipeline (src/training.py)
+
+PRETRAINED = True
+
+
+def make_config(unfreeze_last_n_layers=0, lr_head=1e-3, lr_finetune=1e-5,
+                epochs_head=10, epochs_finetune=10, patience=3):
+    """Config of one track C run (without the seed). Same names as the old runs of track C."""
+    from src.training import base_config
+
+    if unfreeze_last_n_layers == 0:
+        tag = f"mobilenetv2_frozen_lr{lr_head:g}"
+    else:
+        tag = f"mobilenetv2_unfreeze{unfreeze_last_n_layers}layers_lr{lr_finetune:g}"
+    return {
+        **base_config("C", tag, patience=patience),
+        "unfreeze_last_n_layers": unfreeze_last_n_layers,
+        "lr_head": lr_head,
+        "lr_finetune": lr_finetune,
+        "epochs_head": epochs_head,
+        "epochs_finetune": epochs_finetune,
+    }
+
+
+def build_for_run(config, n_classes, pretrained=True):
+    """Model and training stages: phase 1 = frozen backbone, phase 2 = last layers unfrozen.
+
+    The architecture does not depend on the number of unfrozen layers, so the same
+    function rebuilds the model before loading saved weights (pretrained=False).
+    """
+    model, backbone = build_model(num_classes=n_classes, pretrained=pretrained)
+    stages = [{"lr": config.get("lr_head", 1e-3), "epochs": config.get("epochs_head", 10)}]
+    n_layers = config.get("unfreeze_last_n_layers", 0)
+    if n_layers > 0:
+        stages.append({
+            "lr": config.get("lr_finetune", 1e-5),
+            "epochs": config.get("epochs_finetune", 10),
+            "prepare": lambda: set_unfrozen_layers(backbone, n_layers),
+        })
+    return model, stages

@@ -11,11 +11,13 @@ import numpy as np
 
 from src.data_load import load_images
 from src.degradation import pollute_train
-from src.runs import RESULTS_DIR
+from src.training import RESULTS_DIR
 
 # ---- Settings -----------------------------------------------------------------
 POLLUTION_METHOD = "masque"   # "flou", "pixelisation" or "masque"
-POLLUTION_FRACTION = 0.6      # fraction of the TRAIN images that are degraded (0.3 = 30 %)
+POLLUTION_FRACTION = 0.5      # fraction of the TRAIN images that are degraded (0.3 = 30 %)
+POLLUTION_LEVEL = 0.25        # masque: hidden part of the image; flou: radius; pixelisation: size
+POLLUTION_POSITION = "random" # masque only: "center" or "random"
 SEED = 44                     # same seed as a run -> same polluted images as in that run
 N_IMAGES = 10                 # number of images shown
 # -------------------------------------------------------------------------------
@@ -23,7 +25,7 @@ N_IMAGES = 10                 # number of images shown
 
 def main():
     X, y, classes = load_images("train")
-    X_polluted = pollute_train(X, POLLUTION_METHOD, POLLUTION_FRACTION, SEED)
+    X_polluted = pollute_train(X, POLLUTION_METHOD, POLLUTION_FRACTION, SEED, POLLUTION_LEVEL, POLLUTION_POSITION)
 
     # Images that really changed (pollute_train only modifies a fraction of them)
     changed = np.flatnonzero(np.any(X_polluted != X, axis=(1, 2, 3)))
@@ -46,12 +48,12 @@ def main():
     axes[0][0].set_ylabel("Before", fontsize=10)
     axes[1][0].set_ylabel("After", fontsize=10)
     fig.suptitle(f"Training images before / after pollution : {POLLUTION_METHOD}, "
-                 f"{POLLUTION_FRACTION:.0%} of the train set, seed {SEED}", fontsize=11)
+                 f"level {POLLUTION_LEVEL}, {POLLUTION_FRACTION:.0%} of the train set, seed {SEED}", fontsize=11)
     fig.tight_layout()
 
     out_dir = RESULTS_DIR / "figures"
     out_dir.mkdir(parents=True, exist_ok=True)
-    out = out_dir / f"pollution_examples_{POLLUTION_METHOD}{round(POLLUTION_FRACTION * 100)}_seed{SEED}.png"
+    out = out_dir / f"pollution_examples_{POLLUTION_METHOD}{POLLUTION_LEVEL:g}_frac{round(POLLUTION_FRACTION * 100)}_seed{SEED}.png"
     fig.savefig(out, dpi=150, bbox_inches="tight")
     print("Saved :", out)
     plt.show()

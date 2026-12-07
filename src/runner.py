@@ -1,43 +1,51 @@
-"""Launch experiments, each one in its own process.
+"""Launch runs, each one in its own process (common to the three tracks).
 
-Why : a crash only loses the run in progress, and the memory (TensorFlow, arrays) is
-released at the end of every run. Finished runs are skipped, so after a crash it is enough
-to launch the same command again.
+Why: a crash only loses the run in progress, and the memory (TensorFlow, arrays) is
+released at the end of every run. Finished runs are skipped, so after a crash it is
+enough to launch the same command again.
 
-This module does not import TensorFlow : the heavy imports happen in the child processes.
+This module does not import TensorFlow: the heavy imports happen in the child processes.
 """
 import multiprocessing as mp
 
-from src.runs import has_test, is_done, run_name
-
-VALID_SPLIT = "validation"  # name of the validation split in data_load.load_images
+from src.training import has_test, is_done, run_dir, run_name
 
 
-def _train_worker(config):
+def _worker(config, evaluate_test, robustness):
     # Heavy imports here, inside the child process only
-    from src.data_load import load_images
-    from src.experiment import run_experiment
+    from src.robustness import evaluate_robustness
+    from src.training import evaluate_on_test, run_experiment
 
-    X_train, y_train, class_names = load_images("train")
-    X_valid, y_valid, _ = load_images(VALID_SPLIT)
-    extra = {}
-    if config.get("evaluate_test"):  # the test set is loaded only when it is needed
-        X_test, y_test, _ = load_images("test")
-        extra = {"X_test": X_test, "y_test": y_test}
-    run_experiment(X_train, y_train, X_valid, y_valid, class_names, **extra, **config)
+    name = run_experiment(config, evaluate_test=evaluate_test)  # skipped if already done
+    if evaluate_test:
+        evaluate_on_test(name)  # also fills test_predictions.csv for the old runs
+    if robustness:
+        evaluate_robustness(name)
 
 
-def run_all(configs):
-    """Run every config (a list of dicts of run_experiment parameters). Returns the failed names."""
+def _nothing_to_do(config, evaluate_test, robustness):
+    return (
+        is_done(config)
+        and (not evaluate_test or has_test(config))
+        and (not robustness or (run_dir(config) / "robustness.csv").is_file())
+    )
+
+
+def run_all(configs, evaluate_test=False, robustness=False):
+    """Run every config (list of complete configs, seed included). Returns the failed names.
+
+    evaluate_test=True : the run is also evaluated on the test set (finalists only).
+    robustness=True    : the run is also evaluated on the degraded test set (src/robustness.py).
+    """
     context = mp.get_context("spawn")  # the default on Windows, explicit for every system
     failed = []
     for i, config in enumerate(configs, start=1):
-        name = run_name(**config)
-        if is_done(config) and (not config.get("evaluate_test") or has_test(config)):
+        name = run_name(config)
+        if _nothing_to_do(config, evaluate_test, robustness):
             print(f"[{i}/{len(configs)}] skip {name} (already done)")
             continue
         print(f"[{i}/{len(configs)}] run  {name}")
-        process = context.Process(target=_train_worker, args=(config,))
+        process = context.Process(target=_worker, args=(config, evaluate_test, robustness))
         process.start()
         process.join()
         if process.exitcode != 0:
@@ -46,7 +54,7 @@ def run_all(configs):
 
     print(f"\n{len(configs) - len(failed)}/{len(configs)} runs OK")
     if failed:
-        print("Launch the same command again to retry (finished runs are skipped). Failed :")
+        print("Launch the same command again to retry (finished runs are skipped). Failed:")
         for name in failed:
             print("  ", name)
     return failed

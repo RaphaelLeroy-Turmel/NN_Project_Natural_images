@@ -2,6 +2,18 @@
   "loss": 0.02276790328323841,
   "accuracy": 0.9922705314009662,
   "f1_macro": 0.991569278694557,
+  "n_errors": 8,
+  "n_images": 1035,
+  "class_names": [
+    "airplane",
+    "car",
+    "cat",
+    "dog",
+    "flower",
+    "fruit",
+    "motorbike",
+    "person"
+  ],
   "confusion_matrix": [
     [
       109,
@@ -83,15 +95,5 @@
       0,
       148
     ]
-  ],
-  "classes": [
-    "airplane",
-    "car",
-    "cat",
-    "dog",
-    "flower",
-    "fruit",
-    "motorbike",
-    "person"
   ]
 }

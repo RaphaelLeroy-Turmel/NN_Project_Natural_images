@@ -1,0 +1,7 @@
+model,n_seeds,test_accuracy_%,test_f1_macro,test_errors_per_seed,accuracy_95%_interval,total_params,trainable_params,training_time_s
+A no augmentation,3,88.41 ± 4.83,0.8760 ± 0.0492,120.0,[87.2 ; 89.5],259784,259080,2043
+A augmentation,3,83.32 ± 1.87,0.8149 ± 0.0142,172.7,[82.0 ; 84.6],259784,259080,1916
+B frozen (padding),3,99.55 ± 0.11,0.9953 ± 0.0012,4.7,[99.2 ; 99.7],2268232,10248,239
+B frozen (direct),3,99.52 ± 0.10,0.9948 ± 0.0010,5.0,[99.2 ; 99.7],2268232,10248,257
+C frozen,3,99.48 ± 0.06,0.9945 ± 0.0006,5.3,[99.2 ; 99.7],2268232,10248,334
+C fine-tuning 30 layers,3,99.36 ± 0.15,0.9931 ± 0.0017,6.7,[99.0 ; 99.6],2268232,1536648,900

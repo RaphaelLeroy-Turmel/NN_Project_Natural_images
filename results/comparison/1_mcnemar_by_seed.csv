@@ -1,0 +1,46 @@
+model_a,model_b,seed,only_a_correct,only_b_correct,p_value
+A no augmentation,A augmentation,42,89,70,0.1532149467601327
+A no augmentation,A augmentation,43,125,42,9.048109104935016e-11
+A no augmentation,A augmentation,44,108,52,1.1307691767152762e-05
+A no augmentation,B frozen (padding),42,2,174,3.2526293663364165e-49
+A no augmentation,B frozen (padding),43,6,80,1.311109746589136e-17
+A no augmentation,B frozen (padding),44,2,102,5.384961754264932e-28
+A no augmentation,B frozen (direct),42,2,172,1.2717348586207428e-48
+A no augmentation,B frozen (direct),43,3,78,7.332294385792548e-20
+A no augmentation,B frozen (direct),44,2,102,5.384961754264932e-28
+A no augmentation,C frozen,42,2,172,1.2717348586207428e-48
+A no augmentation,C frozen,43,3,78,7.332294385792548e-20
+A no augmentation,C frozen,44,3,102,9.516916568199439e-27
+A no augmentation,C fine-tuning 30 layers,42,3,172,3.730912258817696e-47
+A no augmentation,C fine-tuning 30 layers,43,6,78,4.543102530270037e-17
+A no augmentation,C fine-tuning 30 layers,44,2,101,1.05648196731724e-27
+A augmentation,B frozen (padding),42,2,193,7.611394878413074e-55
+A augmentation,B frozen (padding),43,4,161,1.3052325011306811e-42
+A augmentation,B frozen (padding),44,3,159,2.424643195386088e-43
+A augmentation,B frozen (direct),42,3,192,4.92255841988461e-53
+A augmentation,B frozen (direct),43,3,161,6.288865688023171e-44
+A augmentation,B frozen (direct),44,3,159,2.424643195386088e-43
+A augmentation,C frozen,42,3,192,4.92255841988461e-53
+A augmentation,C frozen,43,3,161,6.288865688023171e-44
+A augmentation,C frozen,44,4,159,4.971661895138105e-42
+A augmentation,C fine-tuning 30 layers,42,2,190,5.903680004274642e-54
+A augmentation,C fine-tuning 30 layers,43,4,159,4.971661895138105e-42
+A augmentation,C fine-tuning 30 layers,44,2,157,3.481624563413281e-44
+B frozen (padding),B frozen (direct),42,3,1,0.625
+B frozen (padding),B frozen (direct),43,2,3,1.0
+B frozen (padding),B frozen (direct),44,2,2,1.0
+B frozen (padding),C frozen,42,3,1,0.625
+B frozen (padding),C frozen,43,2,3,1.0
+B frozen (padding),C frozen,44,2,1,1.0
+B frozen (padding),C fine-tuning 30 layers,42,5,2,0.453125
+B frozen (padding),C fine-tuning 30 layers,43,5,3,0.7265625
+B frozen (padding),C fine-tuning 30 layers,44,3,2,1.0
+B frozen (direct),C frozen,42,0,0,1.0
+B frozen (direct),C frozen,43,0,0,1.0
+B frozen (direct),C frozen,44,1,0,1.0
+B frozen (direct),C fine-tuning 30 layers,42,3,2,1.0
+B frozen (direct),C fine-tuning 30 layers,43,6,3,0.5078125
+B frozen (direct),C fine-tuning 30 layers,44,4,3,1.0
+C frozen,C fine-tuning 30 layers,42,3,2,1.0
+C frozen,C fine-tuning 30 layers,43,6,3,0.5078125
+C frozen,C fine-tuning 30 layers,44,3,3,1.0

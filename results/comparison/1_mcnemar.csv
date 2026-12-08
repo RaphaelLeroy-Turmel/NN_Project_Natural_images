@@ -1,0 +1,16 @@
+model_a,model_b,only_a_correct,only_b_correct,p_value
+A no augmentation,A augmentation,322,164,6.731016339779039e-13
+A no augmentation,B frozen (padding),10,356,1.4372637382563508e-91
+A no augmentation,B frozen (direct),7,352,2.498077826840861e-94
+A no augmentation,C frozen,8,352,5.636916082100053e-93
+A no augmentation,C fine-tuning 30 layers,11,351,6.605795124945752e-89
+A augmentation,B frozen (padding),9,513,1.0969447331443827e-138
+A augmentation,B frozen (direct),9,512,2.1561383834697683e-138
+A augmentation,C frozen,10,512,5.638685328012951e-137
+A augmentation,C fine-tuning 30 layers,8,506,4.3342704155025e-138
+B frozen (padding),B frozen (direct),7,6,1.0
+B frozen (padding),C frozen,7,5,0.7744140625
+B frozen (padding),C fine-tuning 30 layers,13,7,0.26317596435546875
+B frozen (direct),C frozen,1,0,1.0
+B frozen (direct),C fine-tuning 30 layers,13,8,0.38331031799316406
+C frozen,C fine-tuning 30 layers,12,8,0.5034446716308594
